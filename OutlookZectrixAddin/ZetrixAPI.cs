@@ -56,20 +56,16 @@ public class ApiResponse
 
 public class ZetrixAPI
 {
-    private const string CalendarPrefix = "[日历]";
+    private const string CalendarPrefix = "[Outlook]";
 
     private readonly HttpClient _zectrixClient;
-    private readonly TimeZoneInfo _timeZone;
 
     private bool loaded = false;
-    public List<Todo> ExistingTodos = new List<Todo>();
-    public List<Todo> CompletedTodos = new List<Todo>();
     public Dictionary<string, Todo> UidMap = new Dictionary<string, Todo>();
 
-    public ZetrixAPI(TimeZoneInfo timeZone)
+    public ZetrixAPI()
     {
-        _timeZone = timeZone;
-        if (_timeZone == null) _timeZone = TimeZoneInfo.Local;
+      
 
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 
@@ -80,10 +76,7 @@ public class ZetrixAPI
         };
     }
 
-    public DateTimeOffset Now()
-    {
-        return TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, _timeZone);
-    }
+
 
     private async Task<ApiResponse> ZectrixRequest(string method, string path, object body)
     {
@@ -130,8 +123,7 @@ public class ZetrixAPI
             if (todos == null) todos = new List<Todo>();
         }
 
-        ExistingTodos.Clear();
-        CompletedTodos.Clear();
+
         UidMap.Clear();
         foreach (var todo in todos)
         {
@@ -141,15 +133,7 @@ public class ZetrixAPI
             todo.Uid = uid;
             if (!string.IsNullOrEmpty(uid))
                 UidMap[uid] = todo;
-            switch (todo.Status)
-            {
-                case 0:
-                    ExistingTodos.Add(todo);
-                    break;
-                case 1:
-                    CompletedTodos.Add(todo);
-                    break;
-            }
+            
         }
         loaded = true;
     }

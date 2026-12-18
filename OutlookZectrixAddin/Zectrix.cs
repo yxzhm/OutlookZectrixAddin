@@ -67,22 +67,11 @@ namespace OutlookZectrixAddin
 
                 int deled = 0;
                 DateTime today = DateTime.Today;
-                foreach (var todo in api.CompletedTodos)
+                foreach (var todo in api.UidMap.Values)
                 {
                     if (eventIds.Contains(todo.Uid)) continue;
                     var dueDate = DateTime.Parse(todo.DueDate);
                     if (dueDate <= today.AddDays(-1))
-                    {
-                        await api.DeleteTodo(todo);
-                        deled++;
-                    }
-                }
-
-                foreach (var todo in api.ExistingTodos)
-                {
-                    if (eventIds.Contains(todo.Uid)) continue;
-                    var dueDate = DateTime.Parse(todo.DueDate);
-                    if (dueDate <= today.AddDays(-2))
                     {
                         await api.DeleteTodo(todo);
                         deled++;

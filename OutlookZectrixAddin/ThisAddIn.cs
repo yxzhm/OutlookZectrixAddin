@@ -17,7 +17,7 @@ namespace OutlookZectrixAddin
         {
             Settings.Load();
             _calendarService = new OutlookCalendarService(Globals.ThisAddIn.Application);
-            _zetrixAPI = new ZetrixAPI(TimeZoneInfo.Local);
+            _zetrixAPI = new ZetrixAPI();
         }
 
         private void ThisAddIn_Shutdown(object sender, System.EventArgs e)
