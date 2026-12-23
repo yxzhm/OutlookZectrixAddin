@@ -195,6 +195,12 @@ public class ZetrixAPI
             ["priority"] = 1,
             ["deviceId"] = Settings.DeviceID
         };
+
+        if(ev.NextReminderDate.ToString("yyyy-MM-dd")!= ev.Start.ToString("yyyy-MM-dd"))
+        {
+            payload["title"] += CalendarPrefix + " " + "["+ ev.Start.ToString("yyyy-MM-dd") + "]" + ev.Subject.Trim();
+        }
+
         return payload;
     }
 

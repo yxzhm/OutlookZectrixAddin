@@ -16,8 +16,8 @@ namespace OutlookZectrixAddin
         private void Ribbon1_Load(object sender, RibbonUIEventArgs e)
         {
             if (Settings.APIKey != null) this.apiKey.Text = Settings.APIKey;
-            if(Settings.DeviceID!=null) this.deviceId.Text = Settings.DeviceID;
-                  
+            if (Settings.DeviceID != null) this.deviceId.Text = Settings.DeviceID;
+
         }
 
         private void apiKey_TextChanged(object sender, RibbonControlEventArgs e)
@@ -41,12 +41,12 @@ namespace OutlookZectrixAddin
 
             try
             {
-                
-                var events =Globals.ThisAddIn._calendarService.GetTodayAndTomorrowReminders();
+
+                var events = Globals.ThisAddIn._calendarService.GetTodayAndTomorrowReminders();
                 log.AppendLine($"Get {events.Count} events from calendar.");
 
                 ZetrixAPI api = Globals.ThisAddIn._zetrixAPI;
-                await api.GetExistingTodos(false);
+                await api.GetExistingTodos(triggerByGui);
                 log.AppendLine($"Get {api.UidMap.Count} todos from Zectrix");
 
                 int added = 0;
@@ -56,7 +56,8 @@ namespace OutlookZectrixAddin
                     eventIds.Add(item.EntryID);
                     if (api.UidMap.ContainsKey(item.EntryID))
                     {
-                        continue;                    }
+                        continue;
+                    }
                     else
                     {
                         await api.CreateTodo(item);
@@ -70,8 +71,8 @@ namespace OutlookZectrixAddin
                 foreach (var todo in api.UidMap.Values)
                 {
                     if (eventIds.Contains(todo.Uid)) continue;
-                    var dueDate = DateTime.Parse(todo.DueDate);
-                    if (dueDate <= today.AddDays(-1))
+                    
+                    if (todo.DueDate != today.ToString("yyyy-MM-dd"))
                     {
                         await api.DeleteTodo(todo);
                         deled++;
@@ -79,7 +80,8 @@ namespace OutlookZectrixAddin
                 }
                 log.AppendLine($"Del {deled} todo items");
 
-                if(added>0 || deled > 0) {
+                if (added > 0 || deled > 0)
+                {
                     await api.GetExistingTodos(true);
                 }
 
@@ -95,7 +97,7 @@ namespace OutlookZectrixAddin
                 _semaphore.Release();
                 if (triggerByGui)
                 {
-                    MessageBox.Show(log.ToString(),"log",MessageBoxButtons.OK);
+                    MessageBox.Show(log.ToString(), "log", MessageBoxButtons.OK);
                 }
             }
         }
